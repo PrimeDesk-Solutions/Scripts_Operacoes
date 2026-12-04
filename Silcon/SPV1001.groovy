@@ -138,6 +138,7 @@ public class Script extends sam.swing.ScriptBase{
     }
     private void adicionarEventoBotaoConcluir(){
         try{
+            MNavigation nvgAbe30codigo = getComponente("nvgAbe30codigo");
             JButton btnConcluir = getComponente("btnConcluir");
             actionEventOriginal = btnConcluir.getActionListeners(); // Armazena os eventos default
 
@@ -151,11 +152,20 @@ public class Script extends sam.swing.ScriptBase{
                     verificarUnitariosQuantidadesItem();
                     verificarCampoComprador();
                     verificarContatosConsumidorFinal();
-                    verificarEntidade(e);
+                    if(nvgAbe30codigo.getValue() != "001"){
+                        verificarEntidade(e);
+                    } else {
+                        executarEventosDefault(e)
+                    }
                 }
             } )
         }catch(Exception err){
             interromper(err.getMessage())
+        }
+    }
+    private void executarEventosDefault(ActionEvent e){
+        for(evento in actionEventOriginal){
+            evento.actionPerformed(e) // Executa os eventos originais novamente
         }
     }
     private void verificarUnitariosQuantidadesItem(){
@@ -190,9 +200,7 @@ public class Script extends sam.swing.ScriptBase{
                 buscarTitulosVencidosEntidade(idEntidade, e);
             }else{
                 if(actionEventOriginal != null && actionEventOriginal.size() > 0){
-                    for(evento in actionEventOriginal){
-                        evento.actionPerformed(e) // Executa os eventos originais novamente
-                    }
+                    executarEventosDefault(e)
                 }
             }
         }catch(Exception err){
