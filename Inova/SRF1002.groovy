@@ -41,6 +41,9 @@ import java.awt.print.PrinterJob
 import javax.swing.*;
 import multitec.swing.components.autocomplete.MNavigation
 import groovy.swing.SwingBuilder
+import java.awt.Desktop
+import java.nio.file.Files
+import java.nio.file.Paths
 
 
 public class Script extends sam.swing.ScriptBase{
@@ -293,7 +296,7 @@ public class Script extends sam.swing.ScriptBase{
         tela.setBounds((int) tela.getBounds().x, (int) tela.getBounds().y, (int) tela.getBounds().width, (int) tela.getBounds().height + 40);
 
         def btnImprimir = new JButton();
-        btnImprimir.setText("Imprimir");
+        btnImprimir.setText("Visualizar");
 
         // X    Y    W  H
         btnImprimir.setBounds(110, 100, 160, 20);
@@ -323,7 +326,7 @@ public class Script extends sam.swing.ScriptBase{
             WorkerSupplier.create(this.tarefa.getWindow(), {
                 return buscarDadosImpressao(idDocumento, codTipoDoc);
             })
-                    .initialText("Imprimindo Documento")
+                    .initialText("Gerando PDF")
                     .dialogVisible(true)
                     .success({ bytes ->
                         enviarDadosParaImpressao(bytes);
@@ -356,71 +359,28 @@ public class Script extends sam.swing.ScriptBase{
                 interromper("Não foi encontrado o relatório ou parametrizações para a impressão.");
             }
 
-            PrintService myService = escolherImpressora();
+            def txtAbb01num = getComponente("txtAbb01num");
+            Integer numDoc = txtAbb01num.getValue()
+            def empresa = obterEmpresaAtiva().aac10na
 
-            WorkerRunnable load = WorkerRunnable.create(this.tarefa.getWindow());
-            load.dialogVisible(true);
-            load.initialText("Enviando Documento para impressão");
-            load.runnable({
-                try {
-                    PDDocument document = PDDocument.load(bytes);
-                    PrinterJob job = PrinterJob.getPrinterJob();
-                    job.setPageable(new PDFPageable(document));
-                    job.setPrintService(myService);
-                    job.setCopies(1);
-                    job.setJobName("Documento");
-                    job.print();
-                    document.close();
-                }catch (Exception err) {
-                    interromper("Erro ao imprimir Documento. Verifique a impressora utilizada.");
-                }
-            });
-            load.start();
+            String caminhoArquivo = System.getProperty("user.home") + "/Downloads/" + empresa + "-" + numDoc + ".pdf"
+
+            Files.write(Paths.get(caminhoArquivo), bytes)
+            File pdfFile = new File(caminhoArquivo);
+
+            abrirPastaArquivo(pdfFile)
 
         }catch (Exception err) {
-            ErrorDialog.defaultCatch(this.tarefa.getWindow(), err, "Erro ao enviar dados para impressão.");
+            ErrorDialog.defaultCatch(this.tarefa.getWindow(), err, "Erro ao salvar o documento em PDF.");
         }
     }
-    protected PrintService escolherImpressora() {
-        PrintService myService = null;
 
-        PrintService[] ps = PrintServiceLookup.lookupPrintServices(DocFlavor.SERVICE_FORMATTED.PAGEABLE, null);
-        if (ps.length == 0) {
-            throw new ValidacaoException("Não foram encontradas impressoras.");
-        }else {
-            String nomeImpressoraComum = null;
-
-            if(ps.length == 1) {
-                nomeImpressoraComum = ps[0].getName();
-            }else {
-                JComboBox<String> jcb = new JComboBox<>();
-
-                for (PrintService printService : ps) {
-                    jcb.addItem(printService.getName());
-                }
-
-                JOptionPane.showMessageDialog(null, jcb, "Selecione a impressora", JOptionPane.QUESTION_MESSAGE);
-
-                if (jcb.getSelectedItem() == null) {
-                    throw new ValidacaoException("Nenhuma impressora selecionada.");
-                }
-
-                nomeImpressoraComum = (String)jcb.getSelectedItem();
-            }
-
-            for (PrintService printService : ps) {
-                if (printService.getName().equalsIgnoreCase(nomeImpressoraComum)) {
-                    myService = printService;
-                    break;
-                }
-            }
-
-            if (myService == null) {
-                throw new ValidacaoException("Nenhuma impressora selecionada.");
-            }
+    private static void abrirPastaArquivo(File pdfFile) {
+        try {
+            Desktop.getDesktop().open(pdfFile);
+        } catch (IOException ex) {
+            ex.printStackTrace();
         }
-
-        return myService;
     }
 
     @Override
