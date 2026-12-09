@@ -218,6 +218,7 @@ public class Script extends sam.swing.ScriptBase {
             MNavigation nvgAbe01na = getComponente("nvgAbe01na");
             MRadioButton rdoNFCe65 = getComponente("rdoNFCe65");
             MNavigation nvgAbe01codigo = getComponente("nvgAbe01codigo");
+            MNavigation nvgAbe30codigo = getComponente("nvgAbe30codigo");
             actionEventOriginal = btnConcluirVenda.getActionListeners(); // Armazena os eventos default
 
             for (evento in actionEventOriginal) {
@@ -231,7 +232,11 @@ public class Script extends sam.swing.ScriptBase {
                     Integer tipoInscricaoEntidade = buscarTipoInscricaoEntidade(idEntidade)
                     if(rdoNFCe65.isSelected() && tipoInscricaoEntidade == 0) interromper("Não é permitido gerar NFC-e para essa entidade.")
                     if(rdoDocumento.isSelected()) nvgAbf01codigo.getNavigationController().setIdValue(null)
-                    verificarEntidade(e);
+                    if(nvgAbe30codigo.getValue() != "001"){
+                        verificarEntidade(e);
+                    } else {
+                        executarEventosDefault(e)
+                    }
                 }
             })
         } catch (Exception e){
@@ -258,13 +263,17 @@ public class Script extends sam.swing.ScriptBase {
                 buscarTitulosVencidosEntidade(idEntidade, e);
             } else {
                 if (actionEventOriginal != null && actionEventOriginal.size() > 0) {
-                    for (evento in actionEventOriginal) {
-                        evento.actionPerformed(e) // Executa os eventos originais novamente
-                    }
+                    executarEventosDefault(e)
                 }
             }
         } catch (Exception err) {
             interromper(err.getMessage())
+        }
+    }
+
+    private void executarEventosDefault(ActionEvent e){
+        for(evento in actionEventOriginal){
+            evento.actionPerformed(e) // Executa os eventos originais novamente
         }
     }
 
@@ -383,9 +392,7 @@ public class Script extends sam.swing.ScriptBase {
                         throw new ValidacaoException("Operação Cancelada.")
                     } else {
                         if (actionEventOriginal != null && actionEventOriginal.size() > 0) {
-                            for (evento in actionEventOriginal) {
-                                evento.actionPerformed(e) // Executa os eventos originais novamente
-                            }
+                           executarEventosDefault(e);
                         }
                     }
                 })
