@@ -32,7 +32,7 @@ public class Script extends sam.swing.ScriptBase {
     public void execute(MultitecRootPanel tarefa) {
         this.tarefa = tarefa
         // Espera a tela terminar de montar antes de mexer nos componentes
-        SwingUtilities.invokeLater({ adicionarBotoes(tarefa) } as Runnable)
+        //SwingUtilities.invokeLater({ adicionarBotoes(tarefa) } as Runnable)
     }
 
     @Override
