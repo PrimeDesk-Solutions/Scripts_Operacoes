@@ -65,6 +65,10 @@ public class Script extends sam.swing.ScriptBase{
     Integer countInconsistencia = 0;
     boolean documentoAprovado = false;
     String dialogObservacao = null;
+    Integer countMsgPrecoMaxDolar = 0;
+    Integer countMsgPrecoMaxReal = 0;
+    Integer countMsgLoteMin = 0;
+    Integer countMsgEstoqueMax = 0;
 
     @Override
     public void execute(MultitecRootPanel tarefa) {
@@ -120,7 +124,7 @@ public class Script extends sam.swing.ScriptBase{
 
     private void reordenarColunasCompra(){
         MSpread sprEaa0103s = getComponente("sprEaa0103s")
-
+        sprEaa0103s.getColumnIndex("eaa0103seq") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103seq"), 0) : null;
         sprEaa0103s.getColumnIndex("eaa0103umComl.aam06codigo") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103umComl.aam06codigo"), 1) : null;
         sprEaa0103s.getColumnIndex("eaa0103item.abm01tipo") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103item.abm01tipo"), 2) : null;
         sprEaa0103s.getColumnIndex("eaa0103item.abm01codigo") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103item.abm01codigo"), 3) : null;
@@ -129,18 +133,25 @@ public class Script extends sam.swing.ScriptBase{
         sprEaa0103s.getColumnIndex("eaa0103unit") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103unit"), 6) : null;
         sprEaa0103s.getColumnIndex("eaa0103total") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103total"), 7) : null;
         sprEaa0103s.getColumnIndex("eaa0103totDoc") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103totDoc"), 8) : null;
-        sprEaa0103s.getColumnIndex("eaa0103json.frete_dest") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.frete_dest"), 9) : null;
+        sprEaa0103s.getColumnIndex("eaa0103dtEntrega") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103dtEntrega"), 9) : null;
         sprEaa0103s.getColumnIndex("eaa0103json.aliq_ipi") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.aliq_ipi"), 10) : null;
         sprEaa0103s.getColumnIndex("eaa0103json.aliq_icms") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.aliq_icms"), 11) : null;
-        sprEaa0103s.getColumnIndex("eaa0103json.imposto_importacao") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.imposto_importacao"), 12) : null;
-        sprEaa0103s.getColumnIndex("eaa0103json.cotacao_dolar") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.cotacao_dolar"), 13) : null;
-        sprEaa0103s.getColumnIndex("eaa0103json.unit_convertido") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.unit_convertido"), 14) : null;
-        sprEaa0103s.getColumnIndex("eaa0103json.total_convertido") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.total_convertido"), 15) : null;
-        sprEaa0103s.getColumnIndex("eaa0103json.frete_dolar") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.frete_dolar"), 16) : null;
-        sprEaa0103s.getColumnIndex("eaa0103json.vl_tx_financ") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.vl_tx_financ"), 17) : null;
-        sprEaa0103s.getColumnIndex("eaa0103ncm.abg01codigo") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103ncm.abg01codigo"), 18) : null;
-        sprEaa0103s.getColumnIndex("eaa0103ncm.abg01descr") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103ncm.abg01descr"), 19) : null;
-        sprEaa0103s.getColumnIndex("eaa0103item.abm01reduzido") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103item.abm01reduzido"), 20) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.unit_convertido") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.unit_convertido"), 12) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.total_convertido") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.total_convertido"), 13) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.frete_dest") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.frete_dest"), 14) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.frete_dolar") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.frete_dolar"), 15) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.imposto_importacao") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.imposto_importacao"), 16) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.desconto") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.desconto"), 17) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.seguro") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.seguro"), 18) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.tx_financ") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.tx_financ"), 19) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.aliq_pis") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.aliq_pis"), 20) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.aliq_cofins") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.aliq_cofins"), 21) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.siscomex_valor") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.siscomex_valor"), 22) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.outras_despesas") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.outras_despesas"), 23) : null;
+        sprEaa0103s.getColumnIndex("eaa0103json.cotacao_dolar") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103json.cotacao_dolar"), 24) : null;
+        sprEaa0103s.getColumnIndex("eaa0103ncm.abg01codigo") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103ncm.abg01codigo"), 25) : null;
+        sprEaa0103s.getColumnIndex("eaa0103ncm.abg01descr") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103ncm.abg01descr"), 26) : null;
+        sprEaa0103s.getColumnIndex("eaa0103item.abm01reduzido") != -1 ? sprEaa0103s.moveColumn(sprEaa0103s.getColumnIndex("eaa0103item.abm01reduzido"), 27) : null;
     }
 
     private void adicionaBotaoImprimirDocumento(){
@@ -231,8 +242,24 @@ public class Script extends sam.swing.ScriptBase{
 
     @Override
     public void preSalvar(boolean salvo) {
+        countMsgPrecoMaxDolar = 0;
+        countMsgPrecoMaxReal = 0;
+        countMsgLoteMin = 0;
+        countMsgEstoqueMax = 0;
+
         Eaa01 eaa01 = (Eaa01) ((MultitecRootPanel) tarefa).registro;
+
         verificarItensDoc(eaa01);
+        if(countMsgPrecoMaxDolar > 0 || countMsgPrecoMaxReal > 0 || countMsgLoteMin > 0 || countMsgEstoqueMax > 0){
+            String mensagem = "Há as seguintes inconsistências no documento:\n" +
+                    "Preço Máximo Dolar: " + countMsgPrecoMaxDolar + "\n"+
+                    "Preço Máximo Real: " + countMsgPrecoMaxReal + "\n"+
+                    "Lote Mínimo: " + countMsgLoteMin + "\n"+
+                    "Estoque Máximo: " + countMsgEstoqueMax + "\n"+
+                    "O pedido será bloqueado."
+
+            exibirInformacao(mensagem)
+        }
     }
 
     private void verificarItensDoc(Eaa01 eaa01){
@@ -242,34 +269,48 @@ public class Script extends sam.swing.ScriptBase{
             Integer abd01aplic = buscarAplicacaoPCD(codPCD);
             MSpread sprEaa0103s = getComponente("sprEaa0103s");
 
+            // Remove de uma vez as inconsistências do script ainda não justificadas,
+            // para que a validação abaixo regrave uma linha por item.
+            limparInconsistenciasScript();
+
             for(Eaa0103 eaa0103 in sprEaa0103s.getValue()){
-                Abm01 abm01 = eaa0103.eaa0103item;
-                Long idItem = abm01.abm01id;
                 if(abd01aplic == 0){
+                    Abm01 abm01 = eaa0103.eaa0103item;
+                    Long idItem = abm01.abm01id;
                     TableMap jsonAbm0101 = buscarCamposLivresItem(idItem);
-                    if (jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("preco_max_real") > 0 && eaa01.eaa01moeda == null) {
-                        if (eaa0103.eaa0103unit > jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("preco_max_real")) {
-                            String msg = "O unitário do item " + abm01.abm01codigo + " " + abm01.abm01descr + " excedeu o limite de preço unitário real permitido que é: " + jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("preco_max_real");
+                    BigDecimal precoMaxReal = jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("preco_max_real")
+                    BigDecimal precoMaxDolar = jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("preco_max_dolar")
+                    BigDecimal loteMin = jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("lote_min");
+                    BigDecimal estqMax = jsonAbm0101.getBigDecimal_Zero("abm0101estMax");
+
+                    if (precoMaxReal> 0 && eaa01.eaa01moeda == null) {
+                        if (eaa0103.eaa0103unit > precoMaxReal) {
+                            String msg = "O unitário do item " + abm01.abm01codigo + " " + abm01.abm01descr + " excedeu o limite de preço unitário real permitido que é: " + precoMaxReal;
+                            countMsgPrecoMaxReal++;
                             gravarInconsitencia(eaa01, msg, "Script Unit. Real", 1);
                         }
                     }
 
                     if (eaa01.eaa01moeda != null && eaa01.eaa01moeda.aag10codigo == "01") {
-                        if (jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("preco_max_dolar") > 0 && eaa0103.eaa0103unit > jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("preco_max_dolar")) {
-                            String msg = "O unitario do item " + abm01.abm01codigo + " " + abm01.abm01descr + " excedeu o limite de preço unitario dolar permitido que é: " + jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("preco_max_dolar");
+                        if ( precoMaxDolar > 0 && eaa0103.eaa0103unit > precoMaxDolar) {
+                            String msg = "O unitario do item " + abm01.abm01codigo + " " + abm01.abm01descr + " excedeu o limite de preço unitario dolar permitido que é: " + precoMaxDolar;
+                            countMsgPrecoMaxDolar++;
                             gravarInconsitencia(eaa01, msg, "Script Unit Dólar", 1);
                         }
                     }
-                    if (eaa0103.eaa0103qtUso.compareTo(jsonAbm0101.getTableMap("abm0101json").getBigDecimal_Zero("lote_min")) < 0) {
+                    if (eaa0103.eaa0103qtUso.compareTo(loteMin) < 0) {
                         String msg = "O item " + abm01.abm01codigo + " " + abm01.abm01descr + " não atingiu o lote mínimo de compra."
+                        countMsgLoteMin++;
                         gravarInconsitencia(eaa01, msg, "Script Lote Min", 1);
                     }
 
                     BigDecimal saldoAtual = buscarSaldoAtualItem(abm01.abm01id);
                     BigDecimal qtdPedido = eaa0103.eaa0103qtComl;
-                    BigDecimal estqMax = jsonAbm0101.getBigDecimal_Zero("abm0101estMax");
                     BigDecimal saldoLiquido = (saldoAtual + qtdPedido) - estqMax;
-                    if (estqMax != 0 && saldoAtual.compareTo(estqMax) > 0) {
+                    BigDecimal novaQtd = saldoAtual + qtdPedido;
+
+                    if (estqMax != 0 && novaQtd.compareTo(estqMax) > 0) {
+                        countMsgEstoqueMax++
                         String msg = "Item - " + eaa0103.eaa0103seq + " " + abm01.abm01codigo + "\n";
                         msg += " A quantidade solicitada + Saldo do estoque não pode ser maior que o estoque máximo\n";
                         msg += " Estoque Máximo: " + estqMax + "\n";
@@ -281,6 +322,12 @@ public class Script extends sam.swing.ScriptBase{
                     }
                 }
             }
+
+            // Recalcula a cada gravação, a partir do que ficou na spread
+            // (inconsistências novas + as já justificadas que foram mantidas).
+            MSpread sprEaa0107s = getComponente("sprEaa0107s");
+            sprEaa0107s.refreshAll();
+            countInconsistencia = sprEaa0107s.getValue().size();
         } catch (Exception e){
             interromper("Falha ao verificar inconsistências do documento: " + e.getMessage())
         }
@@ -318,33 +365,30 @@ public class Script extends sam.swing.ScriptBase{
         try {
             MSpread sprEaa0107s = getComponente("sprEaa0107s");
 
-            verificarInconsistenciaJaGravada(identificador);
-
             Eaa0107 eaa0107 = criarInconsistencia(msg, identificador);
 
             sprEaa0107s.addRow(eaa0107);
-            sprEaa0107s.refreshAll();
-            countInconsistencia = sprEaa0107s.getValue().size();
             bloquearDesbloquearDocumento(eaa01, bloquear);
         } catch (Exception e) {
             throw new ValidacaoException(e.getMessage())
         }
 
     }
-    private void verificarInconsistenciaJaGravada(String identificador){
+    private void limparInconsistenciasScript(){
         try{
             MSpread sprEaa0107s = getComponente("sprEaa0107s");
+            def ids =["Script Unit. Real", "Script Unit Dólar", "Script Lote Min", "Pré-Gravar Est. Max"];
 
-            if (sprEaa0107s.getValue().size() > 0) {
-                Integer linha = 0
-                for(int i = 0; i < sprEaa0107s.getValue().size(); i++ ){
-                    if (sprEaa0107s.get(i).eaa0107ident.contains(identificador) && sprEaa0107s.get(i).eaa0107justificativa == null) {
-                        sprEaa0107s.removeRow(i);
-                    }
+            // Percorre de trás para frente para não pular linhas ao remover
+            for (int i = sprEaa0107s.getValue().size() - 1; i >= 0; i--) {
+                Eaa0107 inc = sprEaa0107s.get(i);
+                String ident = inc.eaa0107ident;
+                if (inc.eaa0107justificativa == null && ident != null && ids.any { ident.contains(it) }) {
+                    sprEaa0107s.removeRow(i);
                 }
             }
         } catch (Exception e){
-            throw new ValidacaoException(e.getMessage())
+            throw new ValidacaoException("Falha ao limpar inconsistências do script: " + e.getMessage())
         }
     }
 
@@ -360,15 +404,15 @@ public class Script extends sam.swing.ScriptBase{
     }
 
     private BigDecimal buscarSaldoAtualItem(Long idItem){
-       try {
-           String sql = "SELECT COALESCE(SUM(bcc02qt), 0.00) AS saldo FROM bcc02 WHERE bcc02item = " + idItem;
+        try {
+            String sql = "SELECT COALESCE(SUM(bcc02qt), 0.00) AS saldo FROM bcc02 WHERE bcc02item = " + idItem;
 
-           TableMap tmSaldo = executarConsulta(sql)[0];
+            TableMap tmSaldo = executarConsulta(sql)[0];
 
-           return tmSaldo.getBigDecimal_Zero("saldo")
-       } catch (Exception e) {
-           throw new ValidacaoException("Falha ao buscar saldo do item " + e.getMessage());
-       }
+            return tmSaldo.getBigDecimal_Zero("saldo")
+        } catch (Exception e) {
+            throw new ValidacaoException("Falha ao buscar saldo do item " + e.getMessage());
+        }
 
     }
 
@@ -390,9 +434,9 @@ public class Script extends sam.swing.ScriptBase{
     private Integer buscarNumDocSalvo(Long idDoc){
         try {
             TableMap doc = executarConsulta(" SELECT abb01num FROM Eaa01 " +
-                                            " INNER JOIN Abb01 ON abb01id = eaa01central " +
-                                            " WHERE eaa01id = " + idDoc + " " +
-                                            obterWherePadrao("Eaa01"));
+                    " INNER JOIN Abb01 ON abb01id = eaa01central " +
+                    " WHERE eaa01id = " + idDoc + " " +
+                    obterWherePadrao("Eaa01"));
 
             return doc.getInteger("abb01num");
         } catch (Exception e) {
@@ -422,12 +466,12 @@ public class Script extends sam.swing.ScriptBase{
         String operacaoValidar = "Aprovação do Pedido";
         String nomeValidador   = obterUsuarioLogado().getAab10user().toUpperCase();
         Eaa01 eaa01 = (Eaa01) ((MultitecRootPanel) tarefa).registro;
-        String user = obterUsuarioLogado().getAab10user();
+        String user = obterUsuarioLogado().getAab10user().toUpperCase();
 
         if(eaa01 == null || eaa01.eaa01id == null)
             interromper("Necessário salvar o documento antes de aprovar.");
 
-        if(user != "CAROL" && user != "GUILHERME")
+        if(user != "CAROL" && user != "GUILHERME" && user != "MASTER2" && user != "MASTER")
             interromper("O usuário logado não tem permissão para aprovar documentos");
 
         TableMap tmAprovado = verificarDocumentoJaAprovado(eaa01.eaa01central.abb01id);
@@ -615,9 +659,9 @@ public class Script extends sam.swing.ScriptBase{
 
     private TableMap verificarDocumentoJaAprovado(Long idCentral){
         String sql = "SELECT abb0103data " +
-                        " FROM abb0103 " +
-                        " WHERE abb0103central = " + idCentral +
-                        " AND abb0103data IS NOT NULL"
+                " FROM abb0103 " +
+                " WHERE abb0103central = " + idCentral +
+                " AND abb0103data IS NOT NULL"
 
         TableMap tmAprovado = executarConsulta(sql)[0];
 
