@@ -328,6 +328,11 @@ public class Script extends sam.swing.ScriptBase{
             MSpread sprEaa0107s = getComponente("sprEaa0107s");
             sprEaa0107s.refreshAll();
             countInconsistencia = sprEaa0107s.getValue().size();
+
+            // Bloqueia se restar qualquer inconsistência sem justificativa (de qualquer origem);
+            // caso contrário, desbloqueia para atualizar o componente da tela.
+            boolean temPendente = sprEaa0107s.getValue().any { Eaa0107 inc -> inc.eaa0107justificativa == null };
+            bloquearDesbloquearDocumento(eaa01, temPendente ? 1 : 0);
         } catch (Exception e){
             interromper("Falha ao verificar inconsistências do documento: " + e.getMessage())
         }

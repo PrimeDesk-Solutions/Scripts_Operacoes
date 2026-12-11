@@ -1,13 +1,23 @@
+import br.com.multitec.utils.ValidacaoException
+import br.com.multitec.utils.collections.TableMap
+import sam.model.entities.ab.Abe01
 import br.com.multitec.utils.http.HttpRequest
 import com.fasterxml.jackson.databind.JsonNode
 import com.fasterxml.jackson.databind.ObjectMapper
+import multitec.swing.components.spread.MSpread
 import multitec.swing.core.MultitecRootPanel
 import multitec.swing.core.dialogs.ErrorDialog
 import multitec.swing.core.utils.WindowUtils
 import multitec.swing.components.textfields.MTextFieldInteger
 import multitec.swing.request.WorkerSupplier
+import sam.model.entities.ab.Abb01
 import sam.swing.core.window.PanelCadastro
 import sam.swing.tarefas.sce.SCE1503
+import sam.model.entities.ea.Eaa0103;
+import sam.model.entities.ba.Baa01;
+import sam.model.entities.ba.Baa0101;
+import sam.model.entities.ba.Baa01011;
+
 
 import javax.swing.*
 import javax.swing.table.TableModel
@@ -35,7 +45,8 @@ public class Script extends sam.swing.ScriptBase {
     @Override
     public void execute(MultitecRootPanel tarefa) {
         this.tarefa = tarefa
-        def tela = tarefa.getWindow()
+        def tela = tarefa.getWindow();
+        JPanel pnlConsiderar = getComponente("pnlConsiderar");
 
         tela.setBounds((int) tela.getBounds().x, (int) tela.getBounds().y, (int) tela.getBounds().width, (int) tela.getBounds().height + 40)
         def btnDemanda = new JButton()
@@ -49,8 +60,57 @@ public class Script extends sam.swing.ScriptBase {
             }
         })
 
+        JButton btnReplicarEntidade = new JButton();
+        btnReplicarEntidade.setText("Replicar Entidade");
+        btnReplicarEntidade.setBounds(390,17, 120, 30);
+        btnReplicarEntidade.addActionListener(e -> btnReplicarEntidadePressed())
+        pnlConsiderar.add(btnReplicarEntidade)
+
         // Botões de impressão na listagem - espera a tela terminar de montar antes de mexer nos componentes
         SwingUtilities.invokeLater({ adicionarBotoes(tarefa) } as Runnable)
+    }
+    private void btnReplicarEntidadePressed(){
+        try{
+            MSpread sprBaa01011s = getComponente("sprBaa01011s");
+            MSpread sprBaa0101s = getComponente("sprBaa0101s");
+            Integer rowBaa0101 = sprBaa0101s.getSelectedRow();
+
+            if(rowBaa0101 == -1)
+                throw new ValidacaoException("Necessário selecionar pelo menos uma linha de produto.")
+
+            if(sprBaa01011s.getValue().size() == 0)
+                throw new ValidacaoException("Não há pedidos de vendas na aba Documentos SCV para replicar a entidade.");
+
+            // Pega a entidade do primeiro pedido da aba Documentos SCV que tiver entidade
+            Long idEntidade = null;
+            for(Baa01011 baa01011 in sprBaa01011s.getValue()){
+                Abe01 ent = baa01011?.baa01011itemDoc?.eaa0103doc?.eaa01central?.abb01ent;
+                if(ent?.abe01id != null){
+                    idEntidade = ent.abe01id;
+                    break;
+                }
+            }
+
+            if(idEntidade == null)
+                throw new ValidacaoException("Não há entidade para ser replicada.");
+
+            // Busca código e nome no banco para a coluna (MNavigation) exibir a entidade completa
+            TableMap tmEnt = executarConsulta("SELECT abe01id, abe01codigo, abe01na FROM abe01 WHERE abe01id = " + idEntidade)[0];
+            if(tmEnt == null)
+                throw new ValidacaoException("Entidade de id " + idEntidade + " não encontrada.");
+
+            Abe01 abe01 = new Abe01();
+            abe01.setAbe01id(tmEnt.getLong("abe01id"));
+            abe01.setAbe01codigo(tmEnt.getString("abe01codigo"));
+            abe01.setAbe01na(tmEnt.getString("abe01na"));
+
+            Baa0101 baa0101 = sprBaa0101s.get(rowBaa0101);
+            baa0101.setBaa0101opEnt(abe01);
+            sprBaa0101s.refreshRow(rowBaa0101);
+
+        } catch (Exception e){
+            interromper("Replicar Entidade: " + e.getMessage());
+        }
     }
 
     private void selectionButtonPressed() {
@@ -75,6 +135,22 @@ public class Script extends sam.swing.ScriptBase {
 
     @Override
     public void preSalvar(boolean salvo) {
+        try{
+            MSpread sprBaa01011s = getComponente("sprBaa01011s");
+            MSpread sprBaa0101s = getComponente("sprBaa0101s");
+
+            if(sprBaa01011s.getValue().size() == 0) return;
+
+            boolean temLinhaSemEntidade = sprBaa0101s.getValue().any { Baa0101 baa0101 -> baa0101.baa0101opEnt == null };
+
+            if(temLinhaSemEntidade){
+                if(!exibirQuestao("Existem documentos SCV vinculados a esse plano, mas há produtos sem a entidade informada. Deseja continuar mesmo assim?")){
+                    throw new ValidacaoException("Preencha a entidade.")
+                }
+            }
+        } catch (Exception e){
+            interromper(e.getMessage())
+        }
     }
 
     @Override
